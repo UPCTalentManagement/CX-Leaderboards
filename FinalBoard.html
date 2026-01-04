@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Rankings Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: radial-gradient(circle at top, #1c1f26, #0b0f19);
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .podium-section {
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color:  #e6d18a;
+            margin-bottom: 60px;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .podium-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .podium-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .avatar-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid #e6d18a;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            object-fit: cover;
+            background:  #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #c9a24d;
+        }
+
+        .trophy {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        .team-name {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .podium-block {
+            width: 140px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .podium-block.first {
+            height: 200px;
+            background: linear-gradient(to bottom, #ffd700, #ffed4e, #ffd700);
+        }
+
+        .podium-block.second {
+            height: 160px;
+            background: linear-gradient(to bottom, #c0c0c0, #e8e8e8, #c0c0c0);
+        }
+
+        .podium-block.third {
+            height: 120px;
+            background: linear-gradient(to bottom, #cd7f32, #e9a968, #cd7f32);
+        }
+
+        .podium-block.fourth {
+            height: 100px;
+            background: linear-gradient(to bottom, #8b4513, #a0522d, #8b4513);
+        }
+
+        .podium-rank {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .podium-stars {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .star-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .cards-section {
+            min-height: 50vh;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px 20px;
+        }
+
+        .cards-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #e6d18a;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .global-tabs {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .global-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .global-tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .global-tab.active {
+            background: rgb(227, 227, 227);
+            color: #252939;
+            border-color: white;
+            transform: scale(1.08);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .team-card {
+            background: rgb(227, 227, 227);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 5px solid #e6d18a;
+            margin-bottom: 20px;
+            object-fit: cover;
+            background: #9c9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .card-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .card-rank {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .activity-display {
+            text-align: center;
+            width: 100%;
+        }
+
+        .activity-label {
+            font-size: 0.85rem;
+            color: #323030;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .activity-score {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #c5a94e;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .leader-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .to-glow {
+            border-radius: 50%;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.6), 0 0 40px rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 215, 0, 0.9), 0 0 80px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        /* Celebration Styles */
+        .celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            animation: firework-burst 1s ease-out forwards;
+        }
+
+        @keyframes firework-burst {
+            0% {
+                transform: translate(0, 0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty));
+                opacity: 0;
+            }
+        }
+
+        .celebration-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            z-index: 10000;
+            text-align: center;
+            animation: banner-popup 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes banner-popup {
+            to {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .celebration-banner h2 {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .celebration-banner p {
+            font-size: 1.5rem;
+            color: #666;
+        }
+
+        .floating-emoji {
+            position: absolute;
+            font-size: 3rem;
+            animation: float-up 4s ease-in infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .podium-container {
+                gap: 20px;
+            }
+            
+            .avatar {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .podium-block {
+                width: 100px;
+            }
+            
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+
+            .global-tabs {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .global-tab {
+                font-size: 0.9rem;
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="loading">Loading teams...</div>
+
+    <script>
+        const SHEET_URL = "https://opensheet.elk.sh/1oeGHCtJUOk29ocykas_oyFDF7Qxgl1rZEVtUlZehq2M/FinalRolePlay(Leaderboard)";
+
+        let teams = [];
+        let currentActivity = 1;
+        let activities = {1:"CX-Review", 2:"Peer Review", 3:"Hot Buttons", 4:"Role Play"};
+        let previousTeams = [];
+        let isFirstLoad = true;
+
+        async function fetchData() {
+            try {
+                const response = await fetch(SHEET_URL);
+                const data = await response.json();
+                
+                console.log('Data:', data);
+                teams = data.map(row => ({
+                    name: row.Team_Name || '',
+                    avatar: row.Avatar_Link || '',
+                    activity1: parseFloat(row["CX-Review"]) || 0,
+                    activity2: parseFloat(row.Activity2) || 0,
+                    activity3: parseFloat(row.Activity3) || 0,
+                    activity4: parseFloat(row["Activity4 (RolePlay)"]) || 0,
+                    stars: parseFloat(row.Mark) || 0
+                })).filter(t => t.name);
+                
+                teams.sort((a, b) => b.stars - a.stars);
+                
+                const currentLeader = teams.length > 0 ? teams[0] : null;
+                
+                // Trigger celebration on first load or when ANY team's score changes
+                if (currentLeader) {
+                    if (isFirstLoad) {
+                        // Show celebration on page load
+                        triggerCelebration(currentLeader);
+                        isFirstLoad = false;
+                        previousTeams = JSON.parse(JSON.stringify(teams));
+                    } else if (previousTeams.length > 0) {
+                        // Check if ANY team's score has changed (any activity or total stars)
+                        let scoreChanged = false;
+                        for (let i = 0; i < teams.length; i++) {
+                            const currentTeam = teams[i];
+                            const prevTeam = previousTeams.find(t => t.name === currentTeam.name);
+                            
+                            if (prevTeam) {
+                                if (prevTeam.stars !== currentTeam.stars ||
+                                    prevTeam.activity1 !== currentTeam.activity1 ||
+                                    prevTeam.activity2 !== currentTeam.activity2 ||
+                                    prevTeam.activity3 !== currentTeam.activity3 ||
+                                    prevTeam.activity4 !== currentTeam.activity4) {
+                                    scoreChanged = true;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (scoreChanged) {
+                            triggerCelebration(currentLeader);
+                            // Update previousTeams after detecting a change
+                            previousTeams = JSON.parse(JSON.stringify(teams));
+                        }
+                    }
+                }
+                
+                render();
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('app').innerHTML = `
+                    <div style="color: white; text-align: center; padding: 40px;">
+                        <h2>Error loading data</h2>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function triggerCelebration(leader) {
+            const existingOverlay = document.getElementById('celebration-overlay');
+            if (existingOverlay) existingOverlay.remove();
+
+            const overlay = document.createElement('div');
+            overlay.className = 'celebration-overlay';
+            overlay.id = 'celebration-overlay';
+            document.body.appendChild(overlay);
+
+            const banner = document.createElement('div');
+            banner.className = 'celebration-banner';
+            banner.innerHTML = `
+                <h2>🎉 CURRENT LEADER! 🎉</h2>
+                <p>${leader.name}</p>
+                <p style="font-size: 1.5rem; margin-top: 10px;">⭐ ${leader.stars.toFixed(1)} Points</p>
+            `;
+            document.body.appendChild(banner);
+
+            createConfetti(overlay);
+            createFireworks(overlay);
+            createFloatingEmojis(overlay);
+
+            setTimeout(() => {
+                banner.style.animation = 'banner-popup 0.3s ease-in reverse forwards';
+                setTimeout(() => banner.remove(), 300);
+            }, 4000);
+
+            setTimeout(() => {
+                overlay.remove();
+            }, 15000);
+        }
+
+        function createConfetti(container) {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffd700', '#ff69b4'];
+            const confettiCount = 80;
+
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    container.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 20);
+            }
+
+            const confettiInterval = setInterval(() => {
+                for (let i = 0; i < 8; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    container.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 5000);
+                }
+            }, 500);
+
+            setTimeout(() => clearInterval(confettiInterval), 12000);
+        }
+
+        function createFireworks(container) {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#ffd700'];
+            
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight * 0.6;
+                    
+                    for (let j = 0; j < 25; j++) {
+                        const firework = document.createElement('div');
+                        firework.className = 'firework';
+                        firework.style.left = x + 'px';
+                        firework.style.top = y + 'px';
+                        firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        const angle = (Math.PI * 2 * j) / 25;
+                        const velocity = 50 + Math.random() * 80;
+                        firework.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                        firework.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                        
+                        container.appendChild(firework);
+                        
+                        setTimeout(() => firework.remove(), 1000);
+                    }
+                }, i * 800);
+            }
+        }
+
+        function createFloatingEmojis(container) {
+            const emojis = ['🎉', '🎊', '🏆', '⭐', '✨', '🎈', '🎆', '👏', '🥳', '🌟'];
+            
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.className = 'floating-emoji';
+                    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    emoji.style.left = Math.random() * 100 + '%';
+                    emoji.style.bottom = '-50px';
+                    emoji.style.animationDelay = Math.random() * 1 + 's';
+                    emoji.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    container.appendChild(emoji);
+
+                    setTimeout(() => emoji.remove(), 6000);
+                }, i * 150);
+            }
+        }
+
+        function getActivityScore(team, actNum) {
+            return team[`activity${actNum}`];
+        }
+
+        function sortTeamsByActivity(actNum) {
+            return [...teams].sort((a, b) => {
+                return getActivityScore(b, actNum) - getActivityScore(a, actNum);
+            });
+        }
+
+        function render() {
+            const podiumOrder = teams.length >= 4 ? [teams[1], teams[0], teams[2], teams[3]] :
+                               teams.length === 3 ? [teams[1], teams[0], teams[2]] :
+                               teams.length === 2 ? [teams[1], teams[0]] :
+                               teams.length === 1 ? [teams[0]] : [];
+            
+            const classes = ['second', 'first', 'third', 'fourth'];
+            const ranks = ['2nd', '1st', '3rd', '4th'];
+            
+            let podiumHTML = podiumOrder.map((team, i) => {
+                const isLeader = team.name === teams[0].name;
+                const img = team.avatar ? `<img src="${team.avatar}" alt="${team.name}" class="avatar">` : `<div class="avatar">${team.name[0]}</div>`;
+                
+                return `
+                    <div class="podium-item">
+                        <div class="avatar-container ${isLeader ? 'leader-glow' : ''}">
+                            ${i === 1 ? '<div class="trophy">🏆</div>' : ''}
+                        </div>
+                        <div class="${isLeader ? 'to-glow' : ''}">
+                            ${img}
+                        </div>
+                        <div class="team-name">${team.name}${isLeader ? ' 👑' : ''}</div>
+                        <div class="podium-block ${classes[i]} ${isLeader ? 'leader-glow' : ''}">
+                            <div class="podium-rank">${ranks[i]}</div>
+                            <div class="podium-stars">
+                                <span style="color: white; font-size: 1.2rem;">★</span>
+                                <span class="star-number">${team.stars.toFixed(1)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const sortedTeams = sortTeamsByActivity(currentActivity);
+
+            let cardsHTML = sortedTeams.map((team, idx) => {
+                const isActivityLeader = idx === 0;
+                const img = team.avatar ? `<img src="${team.avatar}" alt="${team.name}" class="card-avatar">` : `<div class="card-avatar">${team.name[0]}</div>`;
+                const score = getActivityScore(team, currentActivity);
+                
+                return `
+                    <div class="team-card ${isActivityLeader ? 'leader-glow' : ''}">
+                        ${img}
+                        <div class="card-name">${team.name}${isActivityLeader ? ' 🏆' : ''}</div>
+                        <div class="card-rank">Rank: #${idx + 1} in ${activities[currentActivity]}</div>
+                        <div class="activity-display">
+                            <div class="activity-score">${score}</div>
+                            <div class="activity-label">out of 25</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('app').innerHTML = `
+                <div class="container">
+                    <div class="podium-section">
+                        <h1 class="main-title">Team Rankings</h1>
+                        <div class="podium-container">${podiumHTML}</div>
+                    </div>
+                    <div class="cards-section">
+                        <h2 class="cards-title">${activities[currentActivity]}</h2>
+                        <div class="global-tabs">
+                            <button class="global-tab ${currentActivity === 1 ? 'active' : ''}" data-act="1">${activities[1]}</button>
+                            <button class="global-tab ${currentActivity === 2 ? 'active' : ''}" data-act="2">${activities[2]}</button>
+                            <button class="global-tab ${currentActivity === 3 ? 'active' : ''}" data-act="3">${activities[3]}</button>
+                            <button class="global-tab ${currentActivity === 4 ? 'active' : ''}" data-act="4">${activities[4]}</button>
+                        </div>
+                        <div class="cards-container">${cardsHTML}</div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.global-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    currentActivity = parseInt(this.dataset.act);
+                    render();
+                });
+            });
+        }
+
+        fetchData();
+        setInterval(fetchData, 3000);
+    </script>
+</body>
+</html>
